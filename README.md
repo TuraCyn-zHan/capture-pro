@@ -1,0 +1,100 @@
+# Capture Pro
+
+**macOS 轻量录屏工具 · 完全免费 · 开源 · 由 DeepSeek 制作**
+
+当前版本：**v0.0.1**（首个版本）
+
+![Capture Pro 界面](docs/screenshot.png)
+
+## 它能做什么
+
+一个原生、干净、常驻菜单栏的 macOS 屏幕录制工具：
+
+- **原生分辨率 / 1080P** 两种录制分辨率，默认原生分辨率（按屏幕像素 1:1 录制，不缩放不模糊）
+- **60 fps** 流畅录制，**HEVC 硬件编码**（体积小、画质好）
+- **录制系统声音**（macOS 13+）
+- **颜色准确**：采集统一到 sRGB 并写入 BT.709 色彩标签，录出来的画面和真实屏幕一致
+- **实时状态**：帧率、已录时长、文件大小实时显示
+- **暂停 / 继续 / 取消录制**：暂停不跳帧，取消自动删除半成品文件
+- **菜单栏常驻**：关闭主窗口不退出程序，顶部菜单栏的 ◎ 图标一直显示；点图标可重新打开主窗口
+- **开机自启动**：开启后登录 macOS 直接在菜单栏显示，不弹出主窗口
+- **5 种语言界面**：跟随系统 / 简体中文 / 繁體中文 / 한국어 / 日本語 / English
+- 录完自动在访达中显示文件
+
+## 体积
+
+| 项目 | 大小 |
+|---|---|
+| App（`Capture Pro.app`） | 约 **740 KB** |
+| DMG 安装镜像（`Capture Pro.dmg`） | 约 **1.2 MB** |
+
+零第三方依赖，只需要系统自带的框架。
+
+## 系统要求
+
+- macOS **13.0** 及以上
+- **Apple Silicon**（arm64）Mac
+
+## 安装（DMG 拖拽安装）
+
+1. 下载 [`dist/Capture Pro.dmg`](dist/Capture%20Pro.dmg)
+2. 双击打开，把 **Capture Pro** 拖到右边的「应用程序」文件夹
+3. 推出磁盘映像，在「应用程序」里双击打开
+
+> 本 App 没有做苹果公证（本地 ad-hoc 签名），通过微信/网盘/浏览器传输给别人的时候，对方首次打开若提示「无法验证开发者」：
+> **右键点 App → 打开**，或到 系统设置 → 隐私与安全性 → 点「仍要打开」。
+
+### 首次使用
+
+- 第一次录屏时系统会提示授权，到 **系统设置 → 隐私与安全性 → 屏幕录制** 勾上 Capture Pro，然后重新打开 App。
+- 想开机自启动：点「设置…」勾选「开机时自动启动」，登录后只在顶部菜单栏显示，不弹主窗口。
+- App 放在 `/Applications`（应用程序文件夹）里再开启自启动。
+
+## 技术实现
+
+- **Swift + AppKit**，单文件 `main.swift`，无第三方依赖
+- **ScreenCaptureKit** 采集屏幕与系统声音（60fps、sRGB）
+- **AVAssetWriter + HEVC** 硬件编码，写入 BT.709 色彩标签
+- **SMAppService（LaunchAgent）** 实现开机自启动到菜单栏
+- **屏录授权稳定**：ad-hoc 签名显式指定 designated requirement 为 bundle identifier，重新构建后屏幕录制授权不失效
+
+## 从源码构建
+
+需要 Xcode Command Line Tools：
+
+```bash
+xcode-select --install   # 只需要安装一次
+cd CapturePro
+./build.sh               # 编译 + 打包 + 签名 → Capture Pro.app
+./make_dmg.sh            # 生成拖拽安装版 DMG
+```
+
+- 重新生成图标（可选）：`python3 gen_icon.py`（需要 numpy、Pillow）
+- DMG 背景图在 `dmg_bg.swift` 里生成（`swift dmg_bg.swift`）
+- 构建脚本里的包标识是 `local.turacyn.screenrec`，自启动登录项在 `local.turacyn.screenrec.login.plist`
+
+## 项目结构
+
+```
+CapturePro/
+├── main.swift                      # 全部源码（约 1400 行）
+├── Info.plist                      # App 配置（LSUIElement=1，仅菜单栏）
+├── local.turacyn.screenrec.login.plist  # 开机自启动登录项
+├── build.sh                        # 编译打包脚本
+├── make_dmg.sh                     # 生成 DMG 脚本
+├── dmg_bg.swift / dmg_bg*.png      # DMG 窗口背景
+├── gen_icon.py                     # App 图标生成脚本
+├── AppIcon.icns / AppIcon_1024.png # 图标
+├── docs/screenshot.png             # 截图
+└── dist/                           # 已构建好的成品
+    ├── Capture Pro.app             # App 本体
+    └── Capture Pro.dmg             # DMG 安装镜像
+```
+
+## 许可证
+
+[MIT](LICENSE) —— 完全免费，随便用、随便改、随便分发。
+
+---
+
+**English**: Capture Pro is a tiny, free and open-source macOS screen recorder made by DeepSeek. It lives in the menu bar, records at 60 fps in HEVC with system audio, supports native / 1080P resolution, 5 UI languages, and auto-start at login. Requires macOS 13+ on Apple Silicon. Drag `dist/Capture Pro.dmg`'s app into Applications to install.
