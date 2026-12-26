@@ -4,6 +4,8 @@
 
 当前版本：**v0.0.1**（首个版本）
 
+**GitHub 仓库**：<https://github.com/TuraCyn-zHan/capture-pro> · **直接下载**：[最新版本 · Capture Pro.dmg](https://github.com/TuraCyn-zHan/capture-pro/releases/latest)
+
 ![Capture Pro 界面](docs/screenshot.png)
 
 ## 它能做什么
