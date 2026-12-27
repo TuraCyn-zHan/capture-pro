@@ -116,6 +116,22 @@ enum L10n {
         "settings.open_login": "打开登录项设置",
         "settings.language": "语言",
         "settings.lang_auto": "跟随系统",
+        "settings.background": "窗口背景",
+        "bg.system": "系统玻璃",
+        "bg.aurora": "极光",
+        "bg.sunset": "日落",
+        "bg.ocean": "海洋",
+        "bg.graphite": "石墨",
+        "bg.solid": "纯色…",
+        "bg.image": "自定义图片…",
+        "nav.record": "录制",
+        "nav.settings": "设置",
+        "nav.about": "关于",
+        "section.app": "应用",
+        "section.locations": "位置",
+        "nav.recording_folder": "录制文件夹",
+        "about.version": "版本 %@",
+        "about.tagline": "轻量、免费、开源的 macOS 屏幕录制工具",
     ]
 
     static let zhHant: [String: String] = [
@@ -176,6 +192,22 @@ enum L10n {
         "settings.open_login": "開啟登入項目設定",
         "settings.language": "語言",
         "settings.lang_auto": "跟隨系統",
+        "settings.background": "視窗背景",
+        "bg.system": "系統玻璃",
+        "bg.aurora": "極光",
+        "bg.sunset": "日落",
+        "bg.ocean": "海洋",
+        "bg.graphite": "石墨",
+        "bg.solid": "純色…",
+        "bg.image": "自訂圖片…",
+        "nav.record": "錄製",
+        "nav.settings": "設定",
+        "nav.about": "關於",
+        "section.app": "應用",
+        "section.locations": "位置",
+        "nav.recording_folder": "錄製資料夾",
+        "about.version": "版本 %@",
+        "about.tagline": "輕量、免費、開源的 macOS 螢幕錄製工具",
     ]
 
     static let koLang: [String: String] = [
@@ -236,6 +268,22 @@ enum L10n {
         "settings.open_login": "로그인 항목 설정 열기",
         "settings.language": "언어",
         "settings.lang_auto": "시스템 설정 따르기",
+        "settings.background": "윈도우 배경",
+        "bg.system": "시스템 유리",
+        "bg.aurora": "오로라",
+        "bg.sunset": "노을",
+        "bg.ocean": "바다",
+        "bg.graphite": "흑연",
+        "bg.solid": "단색…",
+        "bg.image": "사용자 이미지…",
+        "nav.record": "녹화",
+        "nav.settings": "설정",
+        "nav.about": "정보",
+        "section.app": "앱",
+        "section.locations": "위치",
+        "nav.recording_folder": "녹화 폴더",
+        "about.version": "버전 %@",
+        "about.tagline": "가볍고 무료이며 오픈 소스인 macOS 화면 녹화 도구",
     ]
 
     static let jaLang: [String: String] = [
@@ -296,6 +344,22 @@ enum L10n {
         "settings.open_login": "ログイン項目の設定を開く",
         "settings.language": "言語",
         "settings.lang_auto": "システムに従う",
+        "settings.background": "ウィンドウ背景",
+        "bg.system": "システムガラス",
+        "bg.aurora": "オーロラ",
+        "bg.sunset": "夕焼け",
+        "bg.ocean": "海",
+        "bg.graphite": "グラファイト",
+        "bg.solid": "単色…",
+        "bg.image": "カスタム画像…",
+        "nav.record": "録画",
+        "nav.settings": "設定",
+        "nav.about": "情報",
+        "section.app": "アプリ",
+        "section.locations": "場所",
+        "nav.recording_folder": "録画フォルダ",
+        "about.version": "バージョン %@",
+        "about.tagline": "軽量で無料、オープンソースの macOS 画面録画ツール",
     ]
 
     static let enLang: [String: String] = [
@@ -356,6 +420,22 @@ enum L10n {
         "settings.open_login": "Open Login Items Settings",
         "settings.language": "Language",
         "settings.lang_auto": "Follow System",
+        "settings.background": "Window Background",
+        "bg.system": "System Glass",
+        "bg.aurora": "Aurora",
+        "bg.sunset": "Sunset",
+        "bg.ocean": "Ocean",
+        "bg.graphite": "Graphite",
+        "bg.solid": "Solid Color…",
+        "bg.image": "Custom Image…",
+        "nav.record": "Record",
+        "nav.settings": "Settings",
+        "nav.about": "About",
+        "section.app": "App",
+        "section.locations": "Locations",
+        "nav.recording_folder": "Recordings",
+        "about.version": "Version %@",
+        "about.tagline": "A lightweight, free, open-source screen recorder for macOS",
     ]
 }
 
@@ -593,18 +673,455 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
     }
 }
 
+// ---------- 背景与玻璃材质 ----------
+enum BackgroundMode: String, CaseIterable {
+    case system, aurora, sunset, ocean, graphite, solid, image
+
+    static let defaultMode: BackgroundMode = .system
+    static let picker: [BackgroundMode] = [.system, .aurora, .sunset, .ocean, .graphite, .solid, .image]
+    static let key = "screenrec.bg"
+    static let colorKey = "screenrec.bgColor"
+    static let imageKey = "screenrec.bgImage"
+
+    var labelKey: String {
+        switch self {
+        case .system: return "bg.system"
+        case .aurora: return "bg.aurora"
+        case .sunset: return "bg.sunset"
+        case .ocean: return "bg.ocean"
+        case .graphite: return "bg.graphite"
+        case .solid: return "bg.solid"
+        case .image: return "bg.image"
+        }
+    }
+}
+
+extension NSColor {
+    convenience init(hex: UInt32, alpha: CGFloat = 1.0) {
+        self.init(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255.0,
+                  green: CGFloat((hex >> 8) & 0xFF) / 255.0,
+                  blue: CGFloat(hex & 0xFF) / 255.0,
+                  alpha: alpha)
+    }
+
+    var hexRGBString: String {
+        guard let c = usingColorSpace(.sRGB) else { return "#0B1026" }
+        return String(format: "#%02X%02X%02X",
+                      Int((c.redComponent * 255).rounded()),
+                      Int((c.greenComponent * 255).rounded()),
+                      Int((c.blueComponent * 255).rounded()))
+    }
+
+    static func hexRGB(_ value: String) -> NSColor? {
+        let s = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "#", with: "")
+        guard s.count == 6, let v = UInt32(s, radix: 16) else { return nil }
+        return NSColor(hex: v)
+    }
+}
+
+final class BackgroundView: NSView {
+    var mode: BackgroundMode = .aurora { didSet { needsDisplay = true } }
+    var customColor = NSColor(hex: 0x0B1026) { didSet { needsDisplay = true } }
+    var customImage: NSImage? { didSet { needsDisplay = true } }
+
+    override var isOpaque: Bool { false }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
+        ctx.saveGState()
+        ctx.clip(to: bounds)
+
+        switch mode {
+        case .image:
+            if let image = customImage {
+                draw(image: image)
+                ctx.setFillColor(NSColor.black.withAlphaComponent(0.24).cgColor)
+                ctx.fill(bounds)
+            } else {
+                drawGradient(.aurora)
+                ctx.setFillColor(NSColor.black.withAlphaComponent(0.20).cgColor)
+                ctx.fill(bounds)
+            }
+        case .solid:
+            ctx.setFillColor(customColor.cgColor)
+            ctx.fill(bounds)
+            ctx.setFillColor(NSColor.black.withAlphaComponent(0.10).cgColor)
+            ctx.fill(bounds)
+        case .system:
+            ctx.setFillColor(NSColor(hex: 0x0B1026).cgColor)
+            ctx.fill(bounds)
+        default:
+            drawGradient(mode)
+            ctx.setFillColor(NSColor.black.withAlphaComponent(0.20).cgColor)
+            ctx.fill(bounds)
+        }
+        drawBottomScrim()
+        ctx.restoreGState()
+    }
+
+    private func drawBottomScrim() {
+        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
+        let colors = [NSColor.black.withAlphaComponent(0.38).cgColor,
+                      NSColor.black.withAlphaComponent(0.0).cgColor] as CFArray
+        guard let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                    colors: colors, locations: nil) else { return }
+        ctx.drawLinearGradient(grad,
+                               start: CGPoint(x: bounds.minX, y: bounds.minY),
+                               end: CGPoint(x: bounds.minX, y: bounds.height * 0.62),
+                               options: [])
+    }
+
+    private func drawGradient(_ mode: BackgroundMode) {
+        let colors: [NSColor]
+        switch mode {
+        case .aurora:
+            colors = [NSColor(hex: 0x07111F), NSColor(hex: 0x12305C), NSColor(hex: 0x0B6B78), NSColor(hex: 0x3B1F6B)]
+        case .sunset:
+            colors = [NSColor(hex: 0x180B2E), NSColor(hex: 0x4C1545), NSColor(hex: 0xA9324A), NSColor(hex: 0xF2A65A)]
+        case .ocean:
+            colors = [NSColor(hex: 0x02101F), NSColor(hex: 0x0A2E4D), NSColor(hex: 0x0E5E83), NSColor(hex: 0x2BC0C8)]
+        case .graphite:
+            colors = [NSColor(hex: 0x0B0C0F), NSColor(hex: 0x1B1E26), NSColor(hex: 0x303642), NSColor(hex: 0x4B5363)]
+        default:
+            colors = [NSColor(hex: 0x07111F), NSColor(hex: 0x12305C), NSColor(hex: 0x0B6B78)]
+        }
+        draw(linearGradient: colors, from: CGPoint(x: bounds.minX, y: bounds.minY),
+             to: CGPoint(x: bounds.maxX, y: bounds.maxY))
+
+        switch mode {
+        case .aurora:
+            drawGlow(center: CGPoint(x: bounds.width * 0.82, y: bounds.height * 0.22),
+                     radius: bounds.width * 0.55, color: NSColor(hex: 0x5EEAD4, alpha: 0.42))
+            drawGlow(center: CGPoint(x: bounds.width * 0.18, y: bounds.height * 0.86),
+                     radius: bounds.width * 0.50, color: NSColor(hex: 0x8B5CF6, alpha: 0.40))
+        case .sunset:
+            drawGlow(center: CGPoint(x: bounds.width * 0.78, y: bounds.height * 0.18),
+                     radius: bounds.width * 0.55, color: NSColor(hex: 0xFFD08A, alpha: 0.45))
+            drawGlow(center: CGPoint(x: bounds.width * 0.18, y: bounds.height * 0.86),
+                     radius: bounds.width * 0.45, color: NSColor(hex: 0xC026D3, alpha: 0.35))
+        case .ocean:
+            drawGlow(center: CGPoint(x: bounds.width * 0.80, y: bounds.height * 0.85),
+                     radius: bounds.width * 0.50, color: NSColor(hex: 0x67E8F9, alpha: 0.40))
+            drawGlow(center: CGPoint(x: bounds.width * 0.15, y: bounds.height * 0.20),
+                     radius: bounds.width * 0.45, color: NSColor(hex: 0x818CF8, alpha: 0.35))
+        case .graphite:
+            drawGlow(center: CGPoint(x: bounds.width * 0.5, y: bounds.height * 0.95),
+                     radius: bounds.width * 0.65, color: NSColor(hex: 0xAAB4C8, alpha: 0.22))
+        default:
+            break
+        }
+    }
+
+    private func draw(linearGradient colors: [NSColor], from: CGPoint, to: CGPoint) {
+        guard let ctx = NSGraphicsContext.current?.cgContext,
+              let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                    colors: colors.map { $0.cgColor } as CFArray, locations: nil) else { return }
+        ctx.drawLinearGradient(grad, start: from, end: to,
+                               options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+    }
+
+    private func drawGlow(center: CGPoint, radius: CGFloat, color: NSColor) {
+        guard let ctx = NSGraphicsContext.current?.cgContext else { return }
+        let colors = [color.cgColor, color.withAlphaComponent(0).cgColor] as CFArray
+        guard let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                    colors: colors, locations: nil) else { return }
+        ctx.drawRadialGradient(grad, startCenter: center, startRadius: 0,
+                               endCenter: center, endRadius: radius, options: [])
+    }
+
+    private func draw(image: NSImage) {
+        let s = image.size
+        guard s.width > 0, s.height > 0 else { return }
+        let scale = max(bounds.width / s.width, bounds.height / s.height)
+        let size = NSSize(width: s.width * scale, height: s.height * scale)
+        let rect = NSRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2,
+                          width: size.width, height: size.height)
+        image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1.0)
+    }
+}
+
+let forceLegacyUI = ProcessInfo.processInfo.environment["CAPTURE_UI_FORCE_LEGACY"] == "1"
+
+func makeGlassSurface(frame: NSRect, cornerRadius: CGFloat,
+                      material: NSVisualEffectView.Material = .hudWindow) -> (host: NSView, content: NSView) {
+    if #available(macOS 26.0, *), !forceLegacyUI {
+        let glass = NSGlassEffectView(frame: frame)
+        glass.style = .regular
+        glass.cornerRadius = cornerRadius
+        let content = NSView(frame: NSRect(origin: .zero, size: frame.size))
+        content.autoresizingMask = [.width, .height]
+        glass.contentView = content
+        return (glass, content)
+    }
+    let effect = NSVisualEffectView(frame: frame)
+    effect.material = material
+    effect.blendingMode = .withinWindow
+    effect.state = .active
+    effect.wantsLayer = true
+    effect.layer?.cornerRadius = cornerRadius
+    effect.layer?.cornerCurve = .continuous
+    effect.layer?.masksToBounds = true
+    let content = NSView(frame: NSRect(origin: .zero, size: frame.size))
+    content.autoresizingMask = [.width, .height]
+    effect.addSubview(content)
+    return (effect, content)
+}
+
+func makeSystemGlassBackdrop(frame: NSRect) -> NSView {
+    if #available(macOS 26.0, *), !forceLegacyUI {
+        let glass = NSGlassEffectView(frame: frame)
+        glass.style = .clear
+        glass.cornerRadius = 0
+        return glass
+    }
+    let effect = NSVisualEffectView(frame: frame)
+    effect.material = .hudWindow
+    effect.blendingMode = .behindWindow
+    effect.state = .active
+    return effect
+}
+
+func styleMainButton(_ button: NSButton, prominent: Bool) {
+    button.font = NSFont.systemFont(ofSize: 13, weight: .medium)
+    if #available(macOS 26.0, *), !forceLegacyUI {
+        button.bezelStyle = .glass
+        button.tintProminence = prominent ? .primary : .secondary
+    } else {
+        button.isBordered = false
+        button.setButtonType(.momentaryChange)
+        button.contentTintColor = .white
+        button.cell?.alignment = .center
+    }
+}
+
+func makeSidebarSurface(frame: NSRect, cornerRadius: CGFloat = 16) -> (host: NSView, content: NSView) {
+    if #available(macOS 26.0, *), !forceLegacyUI {
+        let glass = NSGlassEffectView(frame: frame)
+        glass.style = .regular
+        glass.cornerRadius = cornerRadius
+        let content = NSView(frame: NSRect(origin: .zero, size: frame.size))
+        content.autoresizingMask = [.width, .height]
+        glass.contentView = content
+        return (glass, content)
+    }
+    let effect = NSVisualEffectView(frame: frame)
+    effect.material = .sidebar
+    effect.blendingMode = .withinWindow
+    effect.state = .active
+    effect.wantsLayer = true
+    effect.layer?.cornerRadius = cornerRadius
+    effect.layer?.cornerCurve = .continuous
+    effect.layer?.masksToBounds = true
+    effect.layer?.borderWidth = 0.8
+    effect.layer?.borderColor = NSColor.white.withAlphaComponent(0.12).cgColor
+    let content = NSView(frame: NSRect(origin: .zero, size: frame.size))
+    content.autoresizingMask = [.width, .height]
+    effect.addSubview(content)
+    return (effect, content)
+}
+
+final class FloatingSidebarContainer: NSView {
+    static let cornerRadius: CGFloat = 16
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.masksToBounds = false
+        layer?.shadowColor = NSColor.black.cgColor
+        layer?.shadowOpacity = 0.30
+        layer?.shadowRadius = 16
+        layer?.shadowOffset = CGSize(width: 0, height: -5)
+        layer?.shadowPath = CGPath(roundedRect: bounds, cornerWidth: Self.cornerRadius,
+                                   cornerHeight: Self.cornerRadius, transform: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layout() {
+        super.layout()
+        layer?.shadowPath = CGPath(roundedRect: bounds, cornerWidth: Self.cornerRadius,
+                                   cornerHeight: Self.cornerRadius, transform: nil)
+    }
+}
+
+func styleSidebarSectionLabel(_ label: NSTextField, text: String) {
+    let paragraph = NSMutableParagraphStyle()
+    paragraph.firstLineHeadIndent = 14
+    paragraph.headIndent = 14
+    paragraph.lineBreakMode = .byTruncatingTail
+    label.attributedStringValue = NSAttributedString(string: text, attributes: [
+        .font: NSFont.systemFont(ofSize: 11, weight: .semibold),
+        .foregroundColor: NSColor(white: 1.0, alpha: 0.45),
+        .paragraphStyle: paragraph,
+    ])
+}
+
+func makeSidebarSectionLabel(_ text: String) -> NSTextField {
+    let label = NSTextField(labelWithString: "")
+    label.translatesAutoresizingMaskIntoConstraints = false
+    label.heightAnchor.constraint(equalToConstant: 18).isActive = true
+    styleSidebarSectionLabel(label, text: text)
+    return label
+}
+
+func makeMainButtonItem(_ button: NSButton, prominent: Bool) -> NSView {
+    styleMainButton(button, prominent: prominent)
+    button.translatesAutoresizingMaskIntoConstraints = false
+    if #available(macOS 26.0, *), !forceLegacyUI {
+        button.heightAnchor.constraint(equalToConstant: 40).isActive = true
+        return button
+    }
+    let container = NSView()
+    container.translatesAutoresizingMaskIntoConstraints = false
+    container.heightAnchor.constraint(equalToConstant: 40).isActive = true
+    let backdrop = NSVisualEffectView()
+    backdrop.material = .hudWindow
+    backdrop.blendingMode = .withinWindow
+    backdrop.state = .active
+    backdrop.wantsLayer = true
+    backdrop.layer?.cornerRadius = 20
+    backdrop.layer?.cornerCurve = .continuous
+    backdrop.layer?.masksToBounds = true
+    backdrop.layer?.borderWidth = 0.5
+    backdrop.layer?.borderColor = NSColor.white.withAlphaComponent(0.18).cgColor
+    backdrop.translatesAutoresizingMaskIntoConstraints = false
+    container.addSubview(backdrop)
+    container.addSubview(button)
+    NSLayoutConstraint.activate([
+        backdrop.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+        backdrop.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+        backdrop.topAnchor.constraint(equalTo: container.topAnchor),
+        backdrop.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+        button.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+        button.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+        button.topAnchor.constraint(equalTo: container.topAnchor),
+        button.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+    ])
+    return container
+}
+
+enum AppPage {
+    case record, settings, about
+}
+
+final class SidebarRow: NSView {
+    let button: NSButton
+    private let highlight = NSView()
+    private var titleText: String
+    private var selected = false
+    private var hovered = false
+    private var tracking: NSTrackingArea?
+
+    init(title: String, symbolName: String, target: AnyObject?, action: Selector) {
+        titleText = title
+        button = NSButton(title: title, target: target, action: action)
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        wantsLayer = true
+
+        highlight.wantsLayer = true
+        highlight.layer?.cornerRadius = 7
+        highlight.layer?.cornerCurve = .continuous
+        highlight.layer?.masksToBounds = true
+        highlight.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(highlight)
+
+        button.isBordered = false
+        button.setButtonType(.momentaryChange)
+        button.imagePosition = .imageLeading
+        button.imageHugsTitle = true
+        button.alignment = .left
+        button.translatesAutoresizingMaskIntoConstraints = false
+        let config = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
+        button.image = NSImage(systemSymbolName: symbolName, accessibilityDescription: title)?
+            .withSymbolConfiguration(config)
+        button.image?.isTemplate = true
+        addSubview(button)
+
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(equalToConstant: 30),
+            highlight.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            highlight.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            highlight.topAnchor.constraint(equalTo: topAnchor, constant: 1),
+            highlight.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -1),
+            button.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            button.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            button.topAnchor.constraint(equalTo: topAnchor),
+            button.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+        updateAppearance()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func setTitle(_ title: String) {
+        titleText = title
+        button.title = title
+        updateAppearance()
+    }
+
+    func setSelected(_ selected: Bool) {
+        self.selected = selected
+        updateAppearance()
+    }
+
+    private func updateAppearance() {
+        let alpha: CGFloat = selected ? 0.16 : (hovered ? 0.08 : 0.0)
+        highlight.layer?.backgroundColor = NSColor.white.withAlphaComponent(alpha).cgColor
+        highlight.layer?.borderWidth = selected ? 0.5 : 0.0
+        highlight.layer?.borderColor = NSColor.white.withAlphaComponent(0.08).cgColor
+        let color: NSColor
+        if selected {
+            color = NSColor(white: 1.0, alpha: 0.98)
+        } else if hovered {
+            color = NSColor(white: 1.0, alpha: 0.90)
+        } else {
+            color = NSColor(white: 1.0, alpha: 0.82)
+        }
+        let font = NSFont.systemFont(ofSize: 13, weight: selected ? .medium : .regular)
+        button.attributedTitle = NSAttributedString(string: titleText, attributes: [
+            .font: font,
+            .foregroundColor: color,
+        ])
+        button.contentTintColor = color
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let tracking { removeTrackingArea(tracking) }
+        let area = NSTrackingArea(rect: bounds,
+                                  options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        tracking = area
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        hovered = true
+        updateAppearance()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        hovered = false
+        updateAppearance()
+    }
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     let recorder = Recorder()
     var window: NSWindow!
     var fpsLabel: NSTextField!, timeLabel: NSTextField!, sizeLabel: NSTextField!
     var infoLabel: NSTextField!, msgLabel: NSTextField!
     var startBtn: NSButton!, pauseBtn: NSButton!, cancelBtn: NSButton!
-    var settingsBtn: NSButton!
     var resSeg: NSSegmentedControl!
     var audioCheck: NSButton!
     var timer: Timer?
     var mode = "idle"   // idle / rec / paused
-    var settingsWindow: NSWindow?
     var langLabel: NSTextField!
     var langPopup: NSPopUpButton!
     var launchCheck: NSButton!
@@ -613,12 +1130,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     var loginBtn: NSButton!
     var statusItem: NSStatusItem?
     var toggleItem: NSMenuItem?
+    var contentRoot: NSView!
+    var backgroundHost: NSView!
+    var backgroundView: BackgroundView?
+    var bgMode: BackgroundMode = .system
+    var customBgColor = NSColor(hex: 0x0B1026)
+    var customBgImage: NSImage?
+    var customBgImagePath: String?
+    var topPanelContent: NSView!
+    var bgLabel: NSTextField!
+    var bgPopup: NSPopUpButton!
+    var recordPage: NSView!, settingsPage: NSView!, aboutPage: NSView!
+    var recordRow: SidebarRow!, settingsRow: SidebarRow!, aboutRow: SidebarRow!
+    var applicationSectionLabel: NSTextField!
+    var locationSectionLabel: NSTextField!
+    var recordingFolderRow: SidebarRow!
+    var currentPage: AppPage = .record
+    var recordTitleLabel: NSTextField!
+    var settingsTitleLabel: NSTextField!
+    var aboutTitleLabel: NSTextField!
+    var aboutNameLabel: NSTextField!
+    var aboutVersionLabel: NSTextField!
+    var aboutTaglineLabel: NSTextField!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         buildWindow()
         setupStatusItem()
         recorder.onState = { [weak self] msg in self?.setMsg(msg) }
         recorder.onSaved = { [weak self] url in
+            UserDefaults.standard.set(url.deletingLastPathComponent().path,
+                                      forKey: "screenrec.lastOutputDirectory")
             self?.setMsg(String(format: L10n.t("msg.saved"), url.path))
             NSWorkspace.shared.activateFileViewerSelecting([url])
         }
@@ -627,6 +1168,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         if !CommandLine.arguments.contains("--menubar") {
             window.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
+        }
+        if ProcessInfo.processInfo.environment["CAPTURE_UI_OPEN_SETTINGS"] == "1" {
+            showSettings(nil)
+        }
+
+        if ProcessInfo.processInfo.environment["CAPTURE_UI_OPEN_ABOUT"] == "1" {
+            showPage(.about)
         }
 
         // 自动化冒烟测试（仅当设置 REC_TEST_OUT 环境变量时启用）
@@ -721,75 +1269,586 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     // ---------- UI ----------
     func buildWindow() {
-        let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 250),
-                           styleMask: [.titled, .closable, .miniaturizable],
+        loadBackgroundSettings()
+        let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 282),
+                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                            backing: .buffered, defer: false)
         win.title = L10n.t("app.name")
         win.delegate = self
+        win.appearance = NSAppearance(named: .darkAqua)
+        win.isOpaque = false
+        win.backgroundColor = .clear
+        win.titleVisibility = .hidden
+        win.titlebarAppearsTransparent = true
+        win.titlebarSeparatorStyle = .none
+        win.isMovableByWindowBackground = true
+        let minWindowSize = NSSize(width: 520, height: 260)
+        win.minSize = minWindowSize
         win.center()
-        let cv = NSView(frame: NSRect(x: 0, y: 0, width: 560, height: 250))
-        win.contentView = cv
+        win.setFrameAutosaveName("CaptureProMainWindow")
+        if let spec = ProcessInfo.processInfo.environment["CAPTURE_UI_WINDOW_SIZE"] {
+            let parts = spec.lowercased().split(separator: "x")
+            if parts.count == 2, let w = Double(parts[0]), let h = Double(parts[1]) {
+                var frame = win.frame
+                frame.size = NSSize(width: max(minWindowSize.width, w), height: max(minWindowSize.height, h))
+                win.setFrame(frame, display: true)
+            }
+        }
         window = win
 
-        func mkLabel(_ f: NSRect, _ s: String, _ size: CGFloat, mono: Bool = true) -> NSTextField {
-            let l = NSTextField(labelWithString: s)
-            l.frame = f
-            l.font = mono ? NSFont.monospacedDigitSystemFont(ofSize: size, weight: .medium)
-                          : NSFont.systemFont(ofSize: size)
-            return l
+        let initialSize = win.contentView?.bounds.size ?? NSSize(width: 560, height: 282)
+        let root = NSView(frame: NSRect(origin: .zero, size: initialSize))
+        win.contentView = root
+        contentRoot = root
+
+        // 让窗口外轮廓拥有比系统默认更大的圆角，并与悬浮侧栏的造型呼应。
+        root.wantsLayer = true
+        root.layer?.cornerRadius = 20
+        root.layer?.cornerCurve = .continuous
+        root.layer?.masksToBounds = true
+        root.layer?.backgroundColor = NSColor.clear.cgColor
+
+        backgroundHost = NSView(frame: root.bounds)
+        backgroundHost.autoresizingMask = [.width, .height]
+        root.addSubview(backgroundHost)
+        applyBackground()
+
+        let sidebar = makeSidebarSurface(frame: NSRect(x: 8, y: 8, width: 150, height: root.bounds.height - 16),
+                                         cornerRadius: FloatingSidebarContainer.cornerRadius)
+        let sidebarContainer = FloatingSidebarContainer(frame: NSRect(x: 8, y: 8, width: 150,
+                                                                      height: root.bounds.height - 16))
+        sidebarContainer.translatesAutoresizingMaskIntoConstraints = false
+        sidebar.host.translatesAutoresizingMaskIntoConstraints = false
+        sidebarContainer.addSubview(sidebar.host)
+        NSLayoutConstraint.activate([
+            sidebar.host.leadingAnchor.constraint(equalTo: sidebarContainer.leadingAnchor),
+            sidebar.host.trailingAnchor.constraint(equalTo: sidebarContainer.trailingAnchor),
+            sidebar.host.topAnchor.constraint(equalTo: sidebarContainer.topAnchor),
+            sidebar.host.bottomAnchor.constraint(equalTo: sidebarContainer.bottomAnchor),
+        ])
+        root.addSubview(sidebarContainer)
+        NSLayoutConstraint.activate([
+            sidebarContainer.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 8),
+            sidebarContainer.topAnchor.constraint(equalTo: root.topAnchor, constant: 8),
+            sidebarContainer.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -8),
+            sidebarContainer.widthAnchor.constraint(equalToConstant: 150),
+        ])
+        let sidebarContent = sidebar.content
+        sidebarContent.autoresizingMask = [.width, .height]
+
+        recordRow = SidebarRow(title: L10n.t("nav.record"), symbolName: "record.circle",
+                               target: self, action: #selector(onNavRecord(_:)))
+        settingsRow = SidebarRow(title: L10n.t("nav.settings"), symbolName: "gearshape",
+                                 target: self, action: #selector(onNavSettings(_:)))
+        aboutRow = SidebarRow(title: L10n.t("nav.about"), symbolName: "info.circle",
+                              target: self, action: #selector(onNavAbout(_:)))
+        recordingFolderRow = SidebarRow(title: L10n.t("nav.recording_folder"), symbolName: "folder",
+                                       target: self, action: #selector(openRecordingFolder(_:)))
+        applicationSectionLabel = makeSidebarSectionLabel(L10n.t("section.app"))
+        locationSectionLabel = makeSidebarSectionLabel(L10n.t("section.locations"))
+
+        let sectionGap1 = NSView()
+        let sectionGap2 = NSView()
+        for gap in [sectionGap1, sectionGap2] {
+            gap.translatesAutoresizingMaskIntoConstraints = false
+            gap.heightAnchor.constraint(equalToConstant: 12).isActive = true
         }
 
-        fpsLabel = mkLabel(NSRect(x: 20, y: 196, width: 160, height: 24), String(format: L10n.t("stat.fps"), 0.0), 15)
-        timeLabel = mkLabel(NSRect(x: 190, y: 196, width: 170, height: 24), String(format: L10n.t("stat.time"), "00:00:00"), 15)
-        sizeLabel = mkLabel(NSRect(x: 370, y: 196, width: 150, height: 24), String(format: L10n.t("stat.size"), 0.0), 15)
-        cv.addSubview(fpsLabel); cv.addSubview(timeLabel); cv.addSubview(sizeLabel)
+        let navStack = NSStackView(views: [
+            recordRow!, sectionGap1, applicationSectionLabel!, settingsRow!, aboutRow!,
+            sectionGap2, locationSectionLabel!, recordingFolderRow!
+        ])
+        navStack.orientation = .vertical
+        navStack.alignment = .leading
+        navStack.spacing = 2
+        navStack.translatesAutoresizingMaskIntoConstraints = false
+        sidebarContent.addSubview(navStack)
+        NSLayoutConstraint.activate([
+            navStack.topAnchor.constraint(equalTo: sidebarContent.topAnchor, constant: 38),
+            navStack.leadingAnchor.constraint(equalTo: sidebarContent.leadingAnchor, constant: 8),
+            navStack.trailingAnchor.constraint(equalTo: sidebarContent.trailingAnchor, constant: -8),
+        ])
+        let sidebarViews: [NSView] = [
+            recordRow!, settingsRow!, aboutRow!, recordingFolderRow!,
+            applicationSectionLabel!, locationSectionLabel!, sectionGap1, sectionGap2
+        ]
+        for view in sidebarViews {
+            view.widthAnchor.constraint(equalTo: navStack.widthAnchor).isActive = true
+        }
 
-        resSeg = NSSegmentedControl(labels: [L10n.t("res.1080p"), L10n.t("res.native")], trackingMode: .selectOne,
-                                    target: self, action: #selector(onRes(_:)))
-        resSeg.frame = NSRect(x: 20, y: 156, width: 240, height: 26)
+        let contentContainer = NSView(frame: NSRect(x: 150, y: 0,
+                                                    width: max(0, root.bounds.width - 150),
+                                                    height: root.bounds.height))
+        contentContainer.autoresizingMask = [.width, .height]
+        root.addSubview(contentContainer)
+
+        recordPage = buildRecordingPage()
+        settingsPage = buildSettingsPage()
+        aboutPage = buildAboutPage()
+        for page in [recordPage!, settingsPage!, aboutPage!] {
+            page.translatesAutoresizingMaskIntoConstraints = false
+            page.isHidden = true
+            contentContainer.addSubview(page)
+            NSLayoutConstraint.activate([
+                page.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
+                page.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor),
+                page.topAnchor.constraint(equalTo: contentContainer.topAnchor),
+                page.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor),
+            ])
+        }
+        showPage(.record)
+        updateInfo()
+        updateWrappingWidths()
+        DispatchQueue.main.async { [weak self] in self?.positionTrafficLights() }
+    }
+
+    var appVersion: String {
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.0.1"
+    }
+
+    func makePageTitle(_ text: String) -> NSTextField {
+        let label = NSTextField(labelWithString: text)
+        label.font = NSFont.systemFont(ofSize: 16, weight: .semibold)
+        label.textColor = NSColor(white: 1.0, alpha: 0.95)
+        let shadow = NSShadow()
+        shadow.shadowBlurRadius = 8
+        shadow.shadowOffset = NSSize(width: 0, height: -1)
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.45)
+        label.shadow = shadow
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }
+
+    func buildRecordingPage() -> NSView {
+        let page = NSView()
+        recordTitleLabel = makePageTitle(L10n.t("nav.record"))
+        page.addSubview(recordTitleLabel)
+
+        let top = makeGlassSurface(frame: .zero, cornerRadius: 20)
+        topPanelContent = top.content
+        let topHost = top.host
+        topHost.translatesAutoresizingMaskIntoConstraints = false
+        page.addSubview(topHost)
+
+        fpsLabel = NSTextField(labelWithString: String(format: L10n.t("stat.fps"), 0.0))
+        timeLabel = NSTextField(labelWithString: String(format: L10n.t("stat.time"), "00:00:00"))
+        sizeLabel = NSTextField(labelWithString: String(format: L10n.t("stat.size"), 0.0))
+        for label in [fpsLabel!, timeLabel!, sizeLabel!] {
+            label.font = NSFont.monospacedDigitSystemFont(ofSize: 14, weight: .medium)
+            label.textColor = NSColor(white: 1.0, alpha: 0.94)
+            label.translatesAutoresizingMaskIntoConstraints = false
+        }
+        let statsStack = NSStackView(views: [fpsLabel!, timeLabel!, sizeLabel!])
+        statsStack.orientation = .horizontal
+        statsStack.distribution = .fillEqually
+        statsStack.alignment = .centerY
+        statsStack.spacing = 8
+        statsStack.translatesAutoresizingMaskIntoConstraints = false
+        topPanelContent.addSubview(statsStack)
+
+        resSeg = NSSegmentedControl(labels: [L10n.t("res.1080p"), L10n.t("res.native")],
+                                    trackingMode: .selectOne, target: self, action: #selector(onRes(_:)))
         resSeg.selectedSegment = 1
-        cv.addSubview(resSeg)
+        resSeg.translatesAutoresizingMaskIntoConstraints = false
+        resSeg.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        resSeg.widthAnchor.constraint(greaterThanOrEqualToConstant: 150).isActive = true
 
         audioCheck = NSButton(checkboxWithTitle: L10n.t("audio.check"), target: self, action: #selector(onAudio(_:)))
-        audioCheck.frame = NSRect(x: 290, y: 154, width: 190, height: 26)
         audioCheck.state = .on
-        cv.addSubview(audioCheck)
+        audioCheck.translatesAutoresizingMaskIntoConstraints = false
+        audioCheck.setContentHuggingPriority(.defaultHigh, for: .horizontal)
+        let controlsStack = NSStackView(views: [resSeg, audioCheck])
+        controlsStack.orientation = .horizontal
+        controlsStack.alignment = .centerY
+        controlsStack.spacing = 12
+        controlsStack.distribution = .fill
+        controlsStack.translatesAutoresizingMaskIntoConstraints = false
+        topPanelContent.addSubview(controlsStack)
 
-        infoLabel = mkLabel(NSRect(x: 20, y: 118, width: 520, height: 24), "", 12, mono: false)
-        infoLabel.textColor = .secondaryLabelColor
-        cv.addSubview(infoLabel)
+        NSLayoutConstraint.activate([
+            recordTitleLabel.topAnchor.constraint(equalTo: page.topAnchor, constant: 12),
+            recordTitleLabel.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 16),
+            topHost.topAnchor.constraint(equalTo: recordTitleLabel.bottomAnchor, constant: 8),
+            topHost.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 16),
+            topHost.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -16),
+            topHost.heightAnchor.constraint(equalToConstant: 82),
+            statsStack.topAnchor.constraint(equalTo: topPanelContent.topAnchor, constant: 12),
+            statsStack.leadingAnchor.constraint(equalTo: topPanelContent.leadingAnchor, constant: 16),
+            statsStack.trailingAnchor.constraint(equalTo: topPanelContent.trailingAnchor, constant: -16),
+            statsStack.heightAnchor.constraint(equalToConstant: 22),
+            controlsStack.topAnchor.constraint(equalTo: statsStack.bottomAnchor, constant: 10),
+            controlsStack.leadingAnchor.constraint(equalTo: topPanelContent.leadingAnchor, constant: 16),
+            controlsStack.trailingAnchor.constraint(equalTo: topPanelContent.trailingAnchor, constant: -16),
+            controlsStack.heightAnchor.constraint(equalToConstant: 26),
+        ])
 
-        msgLabel = mkLabel(NSRect(x: 20, y: 92, width: 520, height: 18), "", 12, mono: false)
-        msgLabel.textColor = .secondaryLabelColor
-        cv.addSubview(msgLabel)
+        let shadow = NSShadow()
+        shadow.shadowBlurRadius = 6
+        shadow.shadowOffset = NSSize(width: 0, height: -1)
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.45)
+
+        infoLabel = NSTextField(wrappingLabelWithString: "")
+        infoLabel.font = NSFont.systemFont(ofSize: 12)
+        infoLabel.textColor = NSColor(white: 1.0, alpha: 0.80)
+        infoLabel.maximumNumberOfLines = 0
+        infoLabel.lineBreakMode = .byWordWrapping
+        infoLabel.shadow = shadow
+        infoLabel.translatesAutoresizingMaskIntoConstraints = false
+        page.addSubview(infoLabel)
+
+        msgLabel = NSTextField(labelWithString: "")
+        msgLabel.font = NSFont.systemFont(ofSize: 12)
+        msgLabel.textColor = NSColor(white: 1.0, alpha: 0.64)
+        msgLabel.lineBreakMode = .byTruncatingTail
+        msgLabel.maximumNumberOfLines = 1
+        msgLabel.shadow = shadow
+        msgLabel.translatesAutoresizingMaskIntoConstraints = false
+        page.addSubview(msgLabel)
 
         startBtn = NSButton(title: L10n.t("btn.start"), target: self, action: #selector(onStart(_:)))
-        startBtn.frame = NSRect(x: 20, y: 30, width: 124, height: 40)
-        startBtn.bezelStyle = .rounded
-        cv.addSubview(startBtn)
-
         pauseBtn = NSButton(title: L10n.t("btn.pause"), target: self, action: #selector(onPause(_:)))
-        pauseBtn.frame = NSRect(x: 153, y: 30, width: 124, height: 40)
-        pauseBtn.bezelStyle = .rounded
         pauseBtn.isEnabled = false
-        cv.addSubview(pauseBtn)
-
         cancelBtn = NSButton(title: L10n.t("btn.cancel"), target: self, action: #selector(onCancel(_:)))
-        cancelBtn.frame = NSRect(x: 286, y: 30, width: 124, height: 40)
-        cancelBtn.bezelStyle = .rounded
         cancelBtn.isEnabled = false
-        cv.addSubview(cancelBtn)
 
-        settingsBtn = NSButton(title: L10n.t("btn.settings"), target: self, action: #selector(showSettings(_:)))
-        settingsBtn.frame = NSRect(x: 419, y: 30, width: 124, height: 40)
-        settingsBtn.bezelStyle = .rounded
-        cv.addSubview(settingsBtn)
+        let buttonItems: [NSView] = [
+            makeMainButtonItem(startBtn, prominent: true),
+            makeMainButtonItem(pauseBtn, prominent: false),
+            makeMainButtonItem(cancelBtn, prominent: false),
+        ]
+        let buttons = NSStackView(views: buttonItems)
+        buttons.orientation = .horizontal
+        buttons.distribution = .fillEqually
+        buttons.alignment = .centerY
+        buttons.spacing = 10
+        buttons.translatesAutoresizingMaskIntoConstraints = false
+        page.addSubview(buttons)
 
-        for b in [startBtn, pauseBtn, cancelBtn, settingsBtn] {
-            b?.font = NSFont.systemFont(ofSize: 12)
+        NSLayoutConstraint.activate([
+            infoLabel.topAnchor.constraint(equalTo: topHost.bottomAnchor, constant: 10),
+            infoLabel.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 16),
+            infoLabel.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -16),
+            msgLabel.topAnchor.constraint(equalTo: infoLabel.bottomAnchor, constant: 4),
+            msgLabel.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 16),
+            msgLabel.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -16),
+            buttons.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 16),
+            buttons.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -16),
+            buttons.bottomAnchor.constraint(equalTo: page.bottomAnchor, constant: -14),
+            buttons.heightAnchor.constraint(equalToConstant: 40),
+            msgLabel.bottomAnchor.constraint(lessThanOrEqualTo: buttons.topAnchor, constant: -8),
+        ])
+
+        return page
+    }
+
+    func buildSettingsPage() -> NSView {
+        let page = NSView()
+        settingsTitleLabel = makePageTitle(L10n.t("nav.settings"))
+        page.addSubview(settingsTitleLabel)
+
+        let panel = makeGlassSurface(frame: .zero, cornerRadius: 18)
+        let host = panel.host
+        host.translatesAutoresizingMaskIntoConstraints = false
+        page.addSubview(host)
+        let content = panel.content
+
+        langLabel = NSTextField(labelWithString: L10n.t("settings.language"))
+        langLabel.font = NSFont.systemFont(ofSize: 12)
+        langLabel.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(langLabel)
+
+        langPopup = NSPopUpButton(frame: .zero, pullsDown: false)
+        for opt in L10n.options { langPopup.addItem(withTitle: L10n.optionLabel(opt.code)) }
+        if let idx = L10n.options.firstIndex(where: { $0.code == L10n.current }) { langPopup.selectItem(at: idx) }
+        langPopup.target = self
+        langPopup.action = #selector(onLanguageChange(_:))
+        langPopup.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(langPopup)
+
+        bgLabel = NSTextField(labelWithString: L10n.t("settings.background"))
+        bgLabel.font = NSFont.systemFont(ofSize: 12)
+        bgLabel.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(bgLabel)
+
+        bgPopup = NSPopUpButton(frame: .zero, pullsDown: false)
+        bgPopup.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(bgPopup)
+        rebuildBackgroundPopup()
+
+        launchCheck = NSButton(checkboxWithTitle: L10n.t("settings.launch_check"), target: self, action: #selector(onLaunchToggle(_:)))
+        launchCheck.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(launchCheck)
+
+        launchSubLabel = NSTextField(wrappingLabelWithString: String(format: L10n.t("settings.launch_sub"), L10n.t("app.name")))
+        launchSubLabel.font = NSFont.systemFont(ofSize: 11)
+        launchSubLabel.textColor = .secondaryLabelColor
+        launchSubLabel.maximumNumberOfLines = 0
+        launchSubLabel.lineBreakMode = .byWordWrapping
+        launchSubLabel.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(launchSubLabel)
+
+        launchStatus = NSTextField(wrappingLabelWithString: "")
+        launchStatus.font = NSFont.systemFont(ofSize: 11)
+        launchStatus.textColor = .secondaryLabelColor
+        launchStatus.maximumNumberOfLines = 0
+        launchStatus.lineBreakMode = .byWordWrapping
+        launchStatus.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(launchStatus)
+
+        loginBtn = NSButton(title: L10n.t("settings.open_login"), target: self, action: #selector(openLoginItems(_:)))
+        loginBtn.bezelStyle = .rounded
+        loginBtn.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(loginBtn)
+
+        NSLayoutConstraint.activate([
+            settingsTitleLabel.topAnchor.constraint(equalTo: page.topAnchor, constant: 12),
+            settingsTitleLabel.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 16),
+            host.topAnchor.constraint(equalTo: settingsTitleLabel.bottomAnchor, constant: 8),
+            host.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 16),
+            host.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -16),
+            host.bottomAnchor.constraint(equalTo: page.bottomAnchor, constant: -14),
+
+            langPopup.topAnchor.constraint(equalTo: content.topAnchor, constant: 10),
+            langPopup.leadingAnchor.constraint(equalTo: langLabel.trailingAnchor, constant: 10),
+            langPopup.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -16),
+            langPopup.heightAnchor.constraint(equalToConstant: 26),
+            langLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 16),
+            langLabel.centerYAnchor.constraint(equalTo: langPopup.centerYAnchor),
+            langLabel.widthAnchor.constraint(equalToConstant: 120),
+
+            bgPopup.topAnchor.constraint(equalTo: langPopup.bottomAnchor, constant: 10),
+            bgPopup.leadingAnchor.constraint(equalTo: bgLabel.trailingAnchor, constant: 10),
+            bgPopup.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -16),
+            bgPopup.heightAnchor.constraint(equalToConstant: 26),
+            bgLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 16),
+            bgLabel.centerYAnchor.constraint(equalTo: bgPopup.centerYAnchor),
+            bgLabel.widthAnchor.constraint(equalToConstant: 120),
+
+            launchCheck.topAnchor.constraint(equalTo: bgPopup.bottomAnchor, constant: 10),
+            launchCheck.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 16),
+            launchCheck.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -16),
+
+            launchSubLabel.topAnchor.constraint(equalTo: launchCheck.bottomAnchor, constant: 4),
+            launchSubLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 16),
+            launchSubLabel.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -16),
+
+            launchStatus.topAnchor.constraint(equalTo: launchSubLabel.bottomAnchor, constant: 2),
+            launchStatus.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 16),
+            launchStatus.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -16),
+
+            loginBtn.topAnchor.constraint(equalTo: launchStatus.bottomAnchor, constant: 8),
+            loginBtn.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 16),
+            loginBtn.heightAnchor.constraint(equalToConstant: 28),
+            loginBtn.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -12),
+        ])
+
+        refreshLaunchStatus()
+        return page
+    }
+
+    func buildAboutPage() -> NSView {
+        let page = NSView()
+        aboutTitleLabel = makePageTitle(L10n.t("nav.about"))
+        page.addSubview(aboutTitleLabel)
+
+        let panel = makeGlassSurface(frame: .zero, cornerRadius: 18)
+        let host = panel.host
+        host.translatesAutoresizingMaskIntoConstraints = false
+        page.addSubview(host)
+        let content = panel.content
+
+        let icon = NSImageView()
+        icon.image = NSApp.applicationIconImage
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(icon)
+
+        aboutNameLabel = NSTextField(labelWithString: L10n.t("app.name"))
+        aboutNameLabel.font = NSFont.systemFont(ofSize: 22, weight: .semibold)
+        aboutNameLabel.textColor = NSColor(white: 1.0, alpha: 0.96)
+        aboutNameLabel.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(aboutNameLabel)
+
+        aboutVersionLabel = NSTextField(labelWithString: String(format: L10n.t("about.version"), appVersion))
+        aboutVersionLabel.font = NSFont.systemFont(ofSize: 12)
+        aboutVersionLabel.textColor = .secondaryLabelColor
+        aboutVersionLabel.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(aboutVersionLabel)
+
+        aboutTaglineLabel = NSTextField(wrappingLabelWithString: L10n.t("about.tagline"))
+        aboutTaglineLabel.font = NSFont.systemFont(ofSize: 12)
+        aboutTaglineLabel.textColor = .secondaryLabelColor
+        aboutTaglineLabel.alignment = .center
+        aboutTaglineLabel.maximumNumberOfLines = 0
+        aboutTaglineLabel.lineBreakMode = .byWordWrapping
+        aboutTaglineLabel.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(aboutTaglineLabel)
+
+        NSLayoutConstraint.activate([
+            aboutTitleLabel.topAnchor.constraint(equalTo: page.topAnchor, constant: 12),
+            aboutTitleLabel.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 16),
+            host.topAnchor.constraint(equalTo: aboutTitleLabel.bottomAnchor, constant: 8),
+            host.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 16),
+            host.trailingAnchor.constraint(equalTo: page.trailingAnchor, constant: -16),
+            host.bottomAnchor.constraint(equalTo: page.bottomAnchor, constant: -14),
+
+            icon.topAnchor.constraint(equalTo: content.topAnchor, constant: 18),
+            icon.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+            icon.widthAnchor.constraint(equalToConstant: 92),
+            icon.heightAnchor.constraint(equalToConstant: 92),
+
+            aboutNameLabel.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 10),
+            aboutNameLabel.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+            aboutNameLabel.leadingAnchor.constraint(greaterThanOrEqualTo: content.leadingAnchor, constant: 16),
+            aboutNameLabel.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -16),
+
+            aboutVersionLabel.topAnchor.constraint(equalTo: aboutNameLabel.bottomAnchor, constant: 4),
+            aboutVersionLabel.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+
+            aboutTaglineLabel.topAnchor.constraint(equalTo: aboutVersionLabel.bottomAnchor, constant: 8),
+            aboutTaglineLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
+            aboutTaglineLabel.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -24),
+            aboutTaglineLabel.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -12),
+        ])
+        return page
+    }
+
+    func showPage(_ page: AppPage) {
+        currentPage = page
+        recordPage?.isHidden = page != .record
+        settingsPage?.isHidden = page != .settings
+        aboutPage?.isHidden = page != .about
+        recordRow?.setSelected(page == .record)
+        settingsRow?.setSelected(page == .settings)
+        aboutRow?.setSelected(page == .about)
+        if page != .settings {
+            NSColorPanel.shared.orderOut(nil)
+        } else {
+            refreshLaunchStatus()
         }
+    }
 
-        updateInfo()
+    @objc func onNavRecord(_ sender: Any?) { showPage(.record) }
+    @objc func onNavSettings(_ sender: Any?) { showPage(.settings) }
+    @objc func onNavAbout(_ sender: Any?) { showPage(.about) }
+
+    @objc func openRecordingFolder(_ sender: Any?) {
+        let saved = UserDefaults.standard.string(forKey: "screenrec.lastOutputDirectory")
+        let folderURL: URL
+        if let saved, FileManager.default.fileExists(atPath: saved) {
+            folderURL = URL(fileURLWithPath: saved)
+        } else {
+            folderURL = FileManager.default.urls(for: .moviesDirectory, in: .userDomainMask).first
+                ?? URL(fileURLWithPath: NSHomeDirectory())
+        }
+        if FileManager.default.fileExists(atPath: folderURL.path) {
+            NSWorkspace.shared.open(folderURL)
+        }
+    }
+
+    func windowDidResize(_ notification: Notification) {
+        updateWrappingWidths()
+        positionTrafficLights()
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        positionTrafficLights()
+    }
+
+    func windowDidBecomeMain(_ notification: Notification) {
+        positionTrafficLights()
+    }
+
+    func windowDidMove(_ notification: Notification) {
+        positionTrafficLights()
+    }
+
+    private func positionTrafficLights() {
+        applyTrafficLightFrames()
+        DispatchQueue.main.async { [weak self] in
+            self?.applyTrafficLightFrames()
+        }
+    }
+
+    private func applyTrafficLightFrames() {
+        let buttons: [(NSWindow.ButtonType, CGFloat)] = [
+            (.closeButton, 15),
+            (.miniaturizeButton, 38),
+            (.zoomButton, 61),
+        ]
+        for (type, x) in buttons {
+            guard let button = window?.standardWindowButton(type) else { continue }
+            let target = NSPoint(x: x, y: 1)
+            if button.frame.origin != target {
+                button.setFrameOrigin(target)
+            }
+        }
+    }
+
+    func updateWrappingWidths() {
+        let totalWidth = window?.contentView?.bounds.width ?? 560
+        let pageWidth = max(0, totalWidth - 150 - 32)
+        let panelWidth = max(0, pageWidth - 32)
+        if let label = infoLabel {
+            label.preferredMaxLayoutWidth = pageWidth
+            label.invalidateIntrinsicContentSize()
+        }
+        if let label = launchSubLabel {
+            label.preferredMaxLayoutWidth = max(0, panelWidth - 32)
+            label.invalidateIntrinsicContentSize()
+        }
+        if let label = launchStatus {
+            label.preferredMaxLayoutWidth = max(0, panelWidth - 32)
+            label.invalidateIntrinsicContentSize()
+        }
+        if let label = aboutTaglineLabel {
+            label.preferredMaxLayoutWidth = max(0, panelWidth - 48)
+            label.invalidateIntrinsicContentSize()
+        }
+    }
+
+    func loadBackgroundSettings() {
+        let defaults = UserDefaults.standard
+        let raw = defaults.string(forKey: BackgroundMode.key) ?? BackgroundMode.defaultMode.rawValue
+        bgMode = BackgroundMode(rawValue: raw) ?? .aurora
+        if let hex = defaults.string(forKey: BackgroundMode.colorKey), let c = NSColor.hexRGB(hex) {
+            customBgColor = c
+        }
+        if let path = defaults.string(forKey: BackgroundMode.imageKey) {
+            customBgImagePath = path
+            customBgImage = NSImage(contentsOfFile: path)
+        }
+        if bgMode == .image && customBgImage == nil {
+            bgMode = .system
+        }
+    }
+
+    func applyBackground() {
+        guard let host = backgroundHost else { return }
+        host.subviews.forEach { $0.removeFromSuperview() }
+        backgroundView = nil
+        if bgMode == .system {
+            let v = makeSystemGlassBackdrop(frame: host.bounds)
+            v.autoresizingMask = [.width, .height]
+            host.addSubview(v)
+        } else {
+            let v = BackgroundView(frame: host.bounds)
+            v.autoresizingMask = [.width, .height]
+            v.mode = bgMode
+            v.customColor = customBgColor
+            v.customImage = customBgImage
+            host.addSubview(v)
+            backgroundView = v
+        }
+    }
+
+    func persistBackground() {
+        let defaults = UserDefaults.standard
+        defaults.set(bgMode.rawValue, forKey: BackgroundMode.key)
+        defaults.set(customBgColor.hexRGBString, forKey: BackgroundMode.colorKey)
+        if let path = customBgImagePath {
+            defaults.set(path, forKey: BackgroundMode.imageKey)
+        }
     }
 
     func setMsg(_ s: String) { msgLabel.stringValue = s }
@@ -830,6 +1889,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             panel.nameFieldStringValue = "\(L10n.t("app.name")) \(df.string(from: Date())).mov"
             if panel.runModal() != .OK { return }
             guard let url = panel.url else { return }
+            UserDefaults.standard.set(url.deletingLastPathComponent().path,
+                                      forKey: "screenrec.lastOutputDirectory")
             setMsg(L10n.t("msg.launching"))
             Task { [self] in
                 await recorder.start(to: url)
@@ -958,9 +2019,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     // ---------- 设置 / 开机自启 / 语言 ----------
     @objc func showSettings(_ sender: Any?) {
-        if settingsWindow == nil { buildSettingsWindow() }
+        showPage(.settings)
         refreshLaunchStatus()
-        settingsWindow?.makeKeyAndOrderFront(nil)
+        window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
 
@@ -970,51 +2031,76 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
     }
 
-    func buildSettingsWindow() {
-        let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 460, height: 300),
-                           styleMask: [.titled, .closable],
-                           backing: .buffered, defer: false)
-        win.title = L10n.t("settings.title")
-        win.isReleasedWhenClosed = false
-        win.center()
-        let cv = NSView(frame: NSRect(x: 0, y: 0, width: 460, height: 300))
-        win.contentView = cv
-        settingsWindow = win
+    func rebuildBackgroundPopup() {
+        guard bgPopup != nil else { return }
+        bgPopup.removeAllItems()
+        for mode in BackgroundMode.picker {
+            bgPopup.addItem(withTitle: L10n.t(mode.labelKey))
+        }
+        if let idx = BackgroundMode.picker.firstIndex(of: bgMode) {
+            bgPopup.selectItem(at: idx)
+        }
+        bgPopup.target = self
+        bgPopup.action = #selector(onBackgroundChange(_:))
+    }
 
-        langLabel = NSTextField(labelWithString: L10n.t("settings.language"))
-        langLabel.frame = NSRect(x: 24, y: 254, width: 80, height: 20)
-        langLabel.font = NSFont.systemFont(ofSize: 13)
-        cv.addSubview(langLabel)
+    @objc func onBackgroundChange(_ sender: NSPopUpButton) {
+        let idx = sender.indexOfSelectedItem
+        guard idx >= 0, idx < BackgroundMode.picker.count else { return }
+        let selected = BackgroundMode.picker[idx]
 
-        langPopup = NSPopUpButton(frame: NSRect(x: 110, y: 250, width: 220, height: 28), pullsDown: false)
-        for opt in L10n.options { langPopup.addItem(withTitle: L10n.optionLabel(opt.code)) }
-        if let idx = L10n.options.firstIndex(where: { $0.code == L10n.current }) { langPopup.selectItem(at: idx) }
-        langPopup.target = self
-        langPopup.action = #selector(onLanguageChange(_:))
-        cv.addSubview(langPopup)
+        if selected == .solid {
+            bgMode = .solid
+            persistBackground()
+            applyBackground()
+            rebuildBackgroundPopup()
+            let panel = NSColorPanel.shared
+            panel.showsAlpha = false
+            panel.isContinuous = true
+            panel.color = customBgColor
+            panel.setTarget(self)
+            panel.setAction(#selector(onColorPicked(_:)))
+            panel.orderFront(nil)
+            return
+        }
 
-        launchCheck = NSButton(checkboxWithTitle: L10n.t("settings.launch_check"), target: self, action: #selector(onLaunchToggle(_:)))
-        launchCheck.frame = NSRect(x: 24, y: 206, width: 300, height: 24)
-        cv.addSubview(launchCheck)
+        if selected == .image {
+            NSColorPanel.shared.orderOut(nil)
+            chooseBackgroundImage()
+            return
+        }
 
-        launchSubLabel = NSTextField(labelWithString: String(format: L10n.t("settings.launch_sub"), L10n.t("app.name")))
-        launchSubLabel.frame = NSRect(x: 24, y: 182, width: 412, height: 18)
-        launchSubLabel.font = NSFont.systemFont(ofSize: 12)
-        launchSubLabel.textColor = .secondaryLabelColor
-        cv.addSubview(launchSubLabel)
+        bgMode = selected
+        persistBackground()
+        applyBackground()
+        rebuildBackgroundPopup()
+        NSColorPanel.shared.orderOut(nil)
+    }
 
-        launchStatus = NSTextField(wrappingLabelWithString: "")
-        launchStatus.frame = NSRect(x: 24, y: 126, width: 412, height: 44)
-        launchStatus.font = NSFont.systemFont(ofSize: 12)
-        launchStatus.textColor = .secondaryLabelColor
-        cv.addSubview(launchStatus)
+    @objc func onColorPicked(_ sender: NSColorPanel) {
+        customBgColor = sender.color.usingColorSpace(.deviceRGB) ?? sender.color
+        bgMode = .solid
+        persistBackground()
+        applyBackground()
+        rebuildBackgroundPopup()
+    }
 
-        loginBtn = NSButton(title: L10n.t("settings.open_login"), target: self, action: #selector(openLoginItems(_:)))
-        loginBtn.frame = NSRect(x: 24, y: 74, width: 190, height: 32)
-        loginBtn.bezelStyle = .rounded
-        cv.addSubview(loginBtn)
-
-        refreshLaunchStatus()
+    func chooseBackgroundImage() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        guard panel.runModal() == .OK, let url = panel.url, let image = NSImage(contentsOf: url) else {
+            rebuildBackgroundPopup()
+            return
+        }
+        customBgImage = image
+        customBgImagePath = url.path
+        bgMode = .image
+        persistBackground()
+        applyBackground()
+        rebuildBackgroundPopup()
     }
 
     @objc func onLanguageChange(_ sender: NSPopUpButton) {
@@ -1026,13 +2112,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
 
     func applyLanguage() {
         window.title = L10n.t("app.name")
+        recordRow.setTitle(L10n.t("nav.record"))
+        settingsRow.setTitle(L10n.t("nav.settings"))
+        aboutRow.setTitle(L10n.t("nav.about"))
+        recordingFolderRow.setTitle(L10n.t("nav.recording_folder"))
+        styleSidebarSectionLabel(applicationSectionLabel, text: L10n.t("section.app"))
+        styleSidebarSectionLabel(locationSectionLabel, text: L10n.t("section.locations"))
+        recordTitleLabel.stringValue = L10n.t("nav.record")
+        settingsTitleLabel.stringValue = L10n.t("nav.settings")
+        aboutTitleLabel.stringValue = L10n.t("nav.about")
+        aboutNameLabel.stringValue = L10n.t("app.name")
+        aboutVersionLabel.stringValue = String(format: L10n.t("about.version"), appVersion)
+        aboutTaglineLabel.stringValue = L10n.t("about.tagline")
         resSeg.setLabel(L10n.t("res.1080p"), forSegment: 0)
         resSeg.setLabel(L10n.t("res.native"), forSegment: 1)
         audioCheck.title = L10n.t("audio.check")
         startBtn.title = (mode == "idle") ? L10n.t("btn.start") : L10n.t("btn.stop")
         pauseBtn.title = (mode == "paused") ? L10n.t("btn.resume") : L10n.t("btn.pause")
         cancelBtn.title = L10n.t("btn.cancel")
-        settingsBtn.title = L10n.t("btn.settings")
         if mode == "idle" {
             fpsLabel.stringValue = String(format: L10n.t("stat.fps"), 0.0)
             timeLabel.stringValue = String(format: L10n.t("stat.time"), fmtTime(0))
@@ -1042,19 +2139,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
         updateInfo()
         msgLabel.stringValue = ""
+
+        langLabel.stringValue = L10n.t("settings.language")
+        langPopup.removeAllItems()
+        for opt in L10n.options { langPopup.addItem(withTitle: L10n.optionLabel(opt.code)) }
+        if let idx = L10n.options.firstIndex(where: { $0.code == L10n.current }) { langPopup.selectItem(at: idx) }
+        bgLabel.stringValue = L10n.t("settings.background")
+        rebuildBackgroundPopup()
+        launchCheck.title = L10n.t("settings.launch_check")
+        launchSubLabel.stringValue = String(format: L10n.t("settings.launch_sub"), L10n.t("app.name"))
+        loginBtn.title = L10n.t("settings.open_login")
+        refreshLaunchStatus()
+        updateWrappingWidths()
         buildMainMenu()
         rebuildStatusMenu()
-        if settingsWindow != nil {
-            settingsWindow?.title = L10n.t("settings.title")
-            langLabel.stringValue = L10n.t("settings.language")
-            langPopup.removeAllItems()
-            for opt in L10n.options { langPopup.addItem(withTitle: L10n.optionLabel(opt.code)) }
-            if let idx = L10n.options.firstIndex(where: { $0.code == L10n.current }) { langPopup.selectItem(at: idx) }
-            launchCheck.title = L10n.t("settings.launch_check")
-            launchSubLabel.stringValue = String(format: L10n.t("settings.launch_sub"), L10n.t("app.name"))
-            loginBtn.title = L10n.t("settings.open_login")
-            refreshLaunchStatus()
-        }
     }
 
     func refreshLaunchStatus() {

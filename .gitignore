@@ -3,3 +3,6 @@ req.txt
 /Capture Pro.app/
 /Capture Pro.dmg
 __pycache__/
+.build-cache/
+.build-tmp/
+promo/

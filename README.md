@@ -2,11 +2,26 @@
 
 **macOS 轻量录屏工具 · 完全免费 · 开源 · 由 DeepSeek 制作**
 
-当前版本：**v0.0.1**（首个版本）
+当前版本：**v0.0.2**（界面焕新）
 
 **GitHub 仓库**：<https://github.com/TuraCyn-zHan/capture-pro> · **直接下载**：[最新版本 · Capture Pro.dmg](https://github.com/TuraCyn-zHan/capture-pro/releases/latest)
 
 ![Capture Pro 界面](docs/screenshot.png)
+
+## 更新内容
+
+### v0.0.2 — 界面焕新
+
+- **全新访达风格界面**：圆角悬浮侧边栏（交通灯收入侧边栏卡片内），侧边栏分为「录制 / 应用（设置 · 关于）/ 位置（录制文件夹）」三组；窗口可自由拖拽调整大小（默认 560×282，最小 520×260）
+- **自适应玻璃外观**：macOS 26 及以上使用系统液态玻璃（Liquid Glass），macOS 13–25 使用毛玻璃，跟随系统外观自动切换
+- **可自定义窗口背景**：系统玻璃 / 极光 / 日落 / 海洋 / 石墨 / 纯色 / 自定义图片，设置里即时生效并记住
+- **新增「关于」页面**：显示版本号与简介；侧边栏底部直达「录制文件夹」
+- **页面化布局**：录制、设置、关于改为侧边栏切换的三个页面，设置不再弹独立窗口
+- 5 种界面语言的对应文案同步补齐
+
+### v0.0.1 — 首个版本
+
+- 菜单栏常驻录屏工具：原生分辨率 / 1080P、60fps HEVC、系统声音、实时帧率 / 时长 / 体积、暂停 / 取消、开机自启动、5 种语言
 
 ## 它能做什么
 
@@ -21,14 +36,17 @@
 - **菜单栏常驻**：关闭主窗口不退出程序，顶部菜单栏的 ◎ 图标一直显示；点图标可重新打开主窗口
 - **开机自启动**：开启后登录 macOS 直接在菜单栏显示，不弹出主窗口
 - **5 种语言界面**：跟随系统 / 简体中文 / 繁體中文 / 한국어 / 日本語 / English
+- **可按版本适配的玻璃外观**：macOS 26 及以上使用液态玻璃控件，macOS 13–25 使用毛玻璃控件
+- **访达风格悬浮侧边栏**：macOS 26 访达式的圆角玻璃卡片从窗口边缘悬浮出来，交通灯按钮收纳在卡片内；卡片分组显示录制、应用（设置 / 关于）和位置（录制文件夹，可直接打开最近录屏目录）；窗口默认 560×282，可拖拽调整大小（最小 520×260）
+- **可自定义窗口背景**：系统玻璃 / 极光 / 日落 / 海洋 / 石墨 / 纯色 / 自定义图片，在左侧「设置」页选择并记住
 - 录完自动在访达中显示文件
 
 ## 体积
 
 | 项目 | 大小 |
 |---|---|
-| App（`Capture Pro.app`） | 约 **740 KB** |
-| DMG 安装镜像（`Capture Pro.dmg`） | 约 **1.2 MB** |
+| App（`Capture Pro.app`） | 约 **890 KB** |
+| DMG 安装镜像（`Capture Pro.dmg`） | 约 **1.3 MB** |
 
 零第三方依赖，只需要系统自带的框架。
 
@@ -49,7 +67,7 @@
 ### 首次使用
 
 - 第一次录屏时系统会提示授权，到 **系统设置 → 隐私与安全性 → 屏幕录制** 勾上 Capture Pro，然后重新打开 App。
-- 想开机自启动：点「设置…」勾选「开机时自动启动」，登录后只在顶部菜单栏显示，不弹主窗口。
+- 想开机自启动：点左侧「设置」勾选「开机时自动启动」，登录后只在顶部菜单栏显示，不弹主窗口。
 - App 放在 `/Applications`（应用程序文件夹）里再开启自启动。
 
 ## 技术实现
@@ -79,7 +97,7 @@ cd CapturePro
 
 ```
 CapturePro/
-├── main.swift                      # 全部源码（约 1400 行）
+├── main.swift                      # 全部源码（约 2200 行）
 ├── Info.plist                      # App 配置（LSUIElement=1，仅菜单栏）
 ├── local.turacyn.screenrec.login.plist  # 开机自启动登录项
 ├── build.sh                        # 编译打包脚本
@@ -99,4 +117,4 @@ CapturePro/
 
 ---
 
-**English**: Capture Pro is a tiny, free and open-source macOS screen recorder made by DeepSeek. It lives in the menu bar, records at 60 fps in HEVC with system audio, supports native / 1080P resolution, 5 UI languages, and auto-start at login. Requires macOS 13+ on Apple Silicon. Drag `dist/Capture Pro.dmg`'s app into Applications to install.
+**English**: Capture Pro is a tiny, free and open-source macOS screen recorder made by DeepSeek. It lives in the menu bar, records at 60 fps in HEVC with system audio, supports native / 1080P resolution, 5 UI languages, auto-start at login, a macOS 26 Finder-style floating glass sidebar (traffic lights inside the rounded card) with groupings for recording, app pages and a recordings folder, a resizable window (default 560×282, minimum 520×260), and an adaptive glass UI (Liquid Glass on macOS 26+, frosted glass on older systems) with customizable window backgrounds. Requires macOS 13+ on Apple Silicon. Drag `dist/Capture Pro.dmg`'s app into Applications to install.
